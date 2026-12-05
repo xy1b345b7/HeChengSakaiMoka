@@ -1,15 +1,15 @@
-# 合成大奶娃
+# 合成境萌花
 
 纯 **HTML + CSS + JavaScript** 的静态网页小游戏，零依赖、零构建、离线可玩。
 物理引擎（PBD 位置约束求解）是自己写的，没有引入 matter.js 等任何第三方库。
 
 ## 🎮 在线玩
 
-**<https://yhsome.github.io/BigNaiWa/>**
+**<https://xy1b345b7.github.io/HeChengSakaiMoka/>**
 
 （GitHub Pages 托管，手机浏览器打开就能玩，也可以「添加到主屏幕」当 App 用。）
 
-![预览](preview.png)
+本项目改编自 [合成大奶娃](https://github.com/YHSome/BigNaiWa)。
 
 ## 玩法
 
@@ -73,7 +73,7 @@ for (const b of balls) {
 
 ## 运行
 
-线上直接开 <https://yhsome.github.io/BigNaiWa/>；
+线上直接开 <https://xy1b345b7.github.io/HeChengSakaiMoka/>；
 本地双击 `index.html` 即可（`file://` 协议下也能跑，排行榜同样可用）。
 也可以起个静态服务：
 

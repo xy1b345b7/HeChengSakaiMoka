@@ -169,9 +169,13 @@
       return this.ctx;
     },
 
+    clipPath(name) {
+      return name === 'game-over' ? 'assets/game-over.wav?v=laugh' : 'assets/bonus.wav';
+    },
+
     async loadClip(name) {
       try {
-        const response = await fetch('assets/' + name + '.wav');
+        const response = await fetch(this.clipPath(name));
         if (response.ok) return await this.ctx.decodeAudioData(await response.arrayBuffer());
       } catch { /* 音频不可用时仍可继续游戏。 */ }
       return null;
@@ -192,7 +196,7 @@
       if (!ctx) return;
       this.stopClip();
       if (location.protocol === 'file:') {
-        const audio = new Audio('assets/' + name + '.wav');
+        const audio = new Audio(this.clipPath(name));
         this.activeClip = audio;
         audio.volume = 0.24;
         audio.play().catch(() => {});

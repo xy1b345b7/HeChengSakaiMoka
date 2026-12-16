@@ -75,7 +75,7 @@
       file: 'assets/fruits/11-watermelon.webp', pc1: '#eece9b', pc2: '#c0a271' }
   ];
 
-  for (const fruit of FRUITS) fruit.file += '?v=20261216b';
+  for (const fruit of FRUITS) fruit.file += '?v=20261216c';
 
   /* 合成出 tier 的得分（三角数） */
   const MERGE_SCORE = [0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55];

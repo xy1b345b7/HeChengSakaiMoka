@@ -1,5 +1,5 @@
 /* ============================================================
-   合成大奶娃 · 样式表
+   合成境萌花 · 样式表
    ============================================================ */
 
 :root {
@@ -716,11 +716,11 @@ body {
 /* ============================================================
    响应式：手机 / 竖屏窄屏
    思路：面板拆成「顶部信息条」——把 .panel 提到棋盘上方并横向压扁，
-   只留分数 + 按钮；棋盘按剩余高度和 96vw 取小值，永远不出现滚动条。
+   只留标题、分数和按钮；棋盘按剩余高度和 96vw 取小值，永远不出现滚动条。
    ============================================================ */
 
 @media (max-width: 860px) {
-  :root { --topbar: 68px; }   /* 顶部信息条 + 间隙的大致占高 */
+  :root { --topbar: 98px; }   /* 顶部信息条 + 间隙的大致占高 */
 
   body {
     padding: calc(8px + var(--safe-t)) calc(8px + var(--safe-r))
@@ -765,7 +765,10 @@ body {
     -webkit-backdrop-filter: blur(10px);
   }
 
-  .panel-head,
+  .panel-head { text-align: center; }
+  .panel-head h1 { font-size: 18px; line-height: 22px; }
+
+  .subtitle,
   .next-box,
   .chain-box,
   .tips { display: none; }
@@ -850,6 +853,15 @@ body {
   .dialog .btn { width: 100%; min-height: 48px; }
 
   .dialog-hint { font-size: 11px; }
+}
+
+@media (max-width: 860px) and (orientation: portrait) {
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .panel-head { grid-column: 1 / -1; }
 }
 
 /* 手机横屏 / 矮屏：回到左右布局，棋盘吃满高度 */

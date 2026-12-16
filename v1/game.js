@@ -1,5 +1,5 @@
 /* ============================================================
- *  合成大奶娃 · Suika Game
+ *  合成境萌花 · Suika Game
  *  纯原生 HTML + CSS + JavaScript，无任何依赖。
  *
  *  物理：PBD（位置约束求解）—— 3 个子步 × 6 次迭代，
@@ -74,6 +74,8 @@
     { name: '神奶蛙', r: 124, c1: '#7ce878', c2: '#1c8a33', line: 'rgba(12,70,24,.4)',
       file: 'assets/fruits/11-watermelon.webp', pc1: '#eece9b', pc2: '#c0a271' }
   ];
+
+  for (const fruit of FRUITS) fruit.file += '?v=20261216';
 
   /* 合成出 tier 的得分（三角数） */
   const MERGE_SCORE = [0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55];
@@ -537,7 +539,7 @@
         haptic(70);
         state.flash = 1.4;                    // 比普通合成更亮的全屏闪
         state.freeze = FREEZE_MS / 1000;      // 定格一下，让这一下有重量
-        state.floats.push({ x: mx, y: my - 74, text: '两个神奶蛙 💥', life: 1.6 });
+        state.floats.push({ x: mx, y: my - 74, text: '满级照片消除 💥', life: 1.6 });
         state.floats.push({ x: mx, y: my - 16, text: '+' + MAX_BONUS, life: 2.2, big: true });
         if (MAX_MERGE_GIVES_REVIVE) {
           state.revives++;
@@ -1336,7 +1338,7 @@
         if (left === 0) refreshPreviews();
       };
       /* 重试时换一个带参地址，绕开浏览器对上次失败结果的缓存 */
-      img.src = attempt > 1 ? (f.file + '?retry=' + attempt) : f.file;
+      img.src = attempt > 1 ? (f.file + '&retry=' + attempt) : f.file;
     }
 
     for (let i = 0; i < FRUITS.length; i++) {

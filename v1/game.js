@@ -146,11 +146,14 @@
   }
 
   /* ---------------------------------------------------------
-   *  音效（WebAudio，无外部资源）
+   *  音效（Web Audio）
    * ------------------------------------------------------- */
 
   const Sound = {
     ctx: null,
+    clips: {},
+    activeClip: null,
+    clipId: 0,
     muted: localStorage.getItem(MUTE_KEY) === '1',
 
     ensure() {
@@ -158,7 +161,58 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try { this.ctx = new AC(); } catch (e) { this.ctx = null; }
+      if (this.ctx && location.protocol !== 'file:') {
+        for (const name of ['bonus', 'game-over']) {
+          this.clips[name] = this.loadClip(name);
+        }
+      }
       return this.ctx;
+    },
+
+    async loadClip(name) {
+      try {
+        const response = await fetch('assets/' + name + '.wav');
+        if (response.ok) return await this.ctx.decodeAudioData(await response.arrayBuffer());
+      } catch { /* 音频不可用时仍可继续游戏。 */ }
+      return null;
+    },
+
+    stopClip() {
+      this.clipId++;
+      if (this.activeClip) {
+        if (this.activeClip instanceof HTMLAudioElement) this.activeClip.pause();
+        else this.activeClip.stop();
+        this.activeClip = null;
+      }
+    },
+
+    async playClip(name) {
+      if (this.muted) return;
+      const ctx = this.ensure();
+      if (!ctx) return;
+      this.stopClip();
+      if (location.protocol === 'file:') {
+        const audio = new Audio('assets/' + name + '.wav');
+        this.activeClip = audio;
+        audio.volume = 0.24;
+        audio.play().catch(() => {});
+        return;
+      }
+      const id = this.clipId;
+      if (ctx.state === 'suspended') await ctx.resume();
+      const buffer = await this.clips[name];
+      if (!buffer || id !== this.clipId) return;
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      gain.gain.value = 0.24;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      this.activeClip = source;
+      source.onended = () => {
+        if (this.activeClip === source) this.activeClip = null;
+      };
+      source.start();
     },
 
     tone(freq, freq2, dur, vol, type) {
@@ -190,8 +244,8 @@
     },
 
     drop()   { this.tone(180, 120, 0.08, 0.05, 'sine'); },
-    over()   { this.tone(420, 90, 0.7, 0.16, 'sawtooth'); },
-    bonus()  { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this.tone(f, f, 0.22, 0.12, 'triangle'), i * 90)); }
+    over()   { this.playClip('game-over'); },
+    bonus()  { this.playClip('bonus'); }
   };
 
   /* 手机上的轻微震动反馈（跟着静音开关走；不支持的浏览器自动忽略） */
@@ -763,6 +817,7 @@
     /* 越线计时清零，给玩家一个反应窗口 */
     for (let i = 0; i < state.balls.length; i++) state.balls[i].overTime = 0;
 
+    Sound.stopClip();
     state.revives--;
     state.over = false;
     state.danger = false;
@@ -777,6 +832,7 @@
   }
 
   function reset() {
+    Sound.stopClip();
     state.balls.length = 0;
     state.particles.length = 0;
     state.floats.length = 0;
@@ -1284,6 +1340,7 @@
 
   soundBtn.addEventListener('click', () => {
     Sound.muted = !Sound.muted;
+    if (Sound.muted) Sound.stopClip();
     localStorage.setItem(MUTE_KEY, Sound.muted ? '1' : '0');
     paintSoundBtn();
     if (!Sound.muted) Sound.merge(1);

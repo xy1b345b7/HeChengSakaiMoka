@@ -146,13 +146,11 @@
   }
 
   /* ---------------------------------------------------------
-   *  音效（Web Audio）
+   *  音效（WebAudio，无外部资源）
    * ------------------------------------------------------- */
 
   const Sound = {
     ctx: null,
-    mergeBuffer: null,
-    mergeSource: null,
     muted: localStorage.getItem(MUTE_KEY) === '1',
 
     ensure() {
@@ -160,18 +158,7 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try { this.ctx = new AC(); } catch (e) { this.ctx = null; }
-      if (this.ctx) this.loadMergeSound();
       return this.ctx;
-    },
-
-    async loadMergeSound() {
-      try {
-        const response = await fetch('assets/merge.wav');
-        if (!response.ok) return;
-        this.mergeBuffer = await this.ctx.decodeAudioData(await response.arrayBuffer());
-      } catch {
-        // 离线打开或解码失败时，合成仍有原来的提示音。
-      }
     },
 
     tone(freq, freq2, dur, vol, type) {
@@ -197,28 +184,6 @@
     },
 
     merge(tier) {
-      if (this.muted || this.mergeSource) return;
-      const ctx = this.ensure();
-      if (!ctx || !this.mergeBuffer) {
-        this.chime(tier);
-        return;
-      }
-      if (ctx.state === 'suspended') ctx.resume();
-      const source = ctx.createBufferSource();
-      const gain = ctx.createGain();
-      source.buffer = this.mergeBuffer;
-      gain.gain.value = 0.24;
-      source.connect(gain);
-      gain.connect(ctx.destination);
-      // 连锁合成时先播完两声，避免人声重叠。
-      this.mergeSource = source;
-      source.onended = () => {
-        if (this.mergeSource === source) this.mergeSource = null;
-      };
-      source.start();
-    },
-
-    chime(tier) {
       const base = 240 * Math.pow(1.1225, tier * 2);
       this.tone(base, base * 1.7, 0.2, 0.16, 'sine');
       this.tone(base * 2, base * 3, 0.12, 0.06, 'triangle');
@@ -661,7 +626,7 @@
     if (!got) return;
     paintRevives(true);
     state.floats.push({ x: W / 2, y: 210, text: '+1 复活币', life: 1.4, big: true });
-    Sound.chime(6);
+    Sound.merge(6);
   }
 
   function addScore(n, x, y, text) {
@@ -1319,10 +1284,6 @@
 
   soundBtn.addEventListener('click', () => {
     Sound.muted = !Sound.muted;
-    if (Sound.muted && Sound.mergeSource) {
-      Sound.mergeSource.stop();
-      Sound.mergeSource = null;
-    }
     localStorage.setItem(MUTE_KEY, Sound.muted ? '1' : '0');
     paintSoundBtn();
     if (!Sound.muted) Sound.merge(1);
